@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Code Lens — See how code really works</title>
+  <meta name="description" content="The Code Lens: animated programming lessons that show what happens inside your code. Python first, then JavaScript, Git, Docker, Cloud and DSA.">
+  <meta property="og:title" content="The Code Lens">
+  <meta property="og:description" content="See how code really works. Animated programming lessons, new videos daily.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thecodelens.github.io/">
+  <meta property="og:image" content="https://thecodelens.github.io/logo.svg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg:#0B1D2A; --surface:#112A3C; --line:#1C3D55; --text:#E7F1F7; --muted:#8FAABD; --amber:#FFB23E; --sky:#4FC3F7; }
+    * { box-sizing: border-box; margin: 0; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); font: 400 18px/1.6 Outfit, system-ui, sans-serif;
+           display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 20px; text-align: center; }
+    img.logo { width: min(220px, 50vw); height: auto; }
+    h1 { font-weight: 700; font-size: clamp(40px, 8vw, 72px); line-height: 1.05; margin-top: 20px; letter-spacing: -1px; }
+    .tagline { font-family: "IBM Plex Mono", ui-monospace, monospace; color: var(--muted); margin-top: 10px; }
+    .note { max-width: 34rem; margin-top: 28px; color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-top: 32px; }
+    .links a { color: var(--text); text-decoration: none; padding: 12px 24px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); }
+    .links a.primary { background: var(--amber); border-color: var(--amber); color: var(--bg); font-weight: 700; }
+    .links a:hover, .links a:focus-visible { border-color: var(--sky); outline: none; }
+    footer { margin-top: 56px; font-size: 15px; color: var(--muted); }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <img class="logo" src="logo.svg" alt="The Code Lens logo: a lens between curly braces">
+    <h1>The Code Lens</h1>
+    <p class="tagline">See how code really works.</p>
+    <p class="note">Animated programming lessons that zoom in on what happens inside your code. Python first, then JavaScript, Git &amp; GitHub, Docker, Cloud and DSA. The full site is coming soon.</p>
+    <nav class="links" aria-label="Channel links">
+      <a class="primary" href="https://youtube.com/@thecodelens">Watch on YouTube</a>
+      <a href="https://github.com/thecodelens">Code on GitHub</a>
+    </nav>
+  </main>
+  <footer>© The Code Lens · <a href="privacy.html">Privacy policy</a></footer>
+</body>
+</html>
