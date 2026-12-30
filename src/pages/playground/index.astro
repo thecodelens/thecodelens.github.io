@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Online Code Playground: Run HTML, CSS, JavaScript, Python and SQL" description="A free online code editor. Write and run HTML, CSS, JavaScript, Python and SQL in your browser, with nothing to install.">
+  <div class="wrap" style="padding:36px 0 50px">
+    <p class="eyebrow">Playground</p>
+    <h1>Run code in your browser</h1>
+    <p class="lede">Pick a language, edit the code and press Run (or Ctrl + Enter). Python and SQL run fully in your browser. The SQL database has sample <code>customers</code>, <code>products</code> and <code>orders</code> tables.</p>
+    <div class="tabs" role="tablist">
+      <button role="tab" data-lang="html" aria-selected="true">HTML + CSS</button>
+      <button role="tab" data-lang="javascript">JavaScript</button>
+      <button role="tab" data-lang="python">Python</button>
+      <button role="tab" data-lang="sql">SQL</button>
+    </div>
+    <div id="pg"></div>
+  </div>
+</Base>
+<style>
+  .tabs { display: flex; gap: 6px; margin: 20px 0 12px; flex-wrap: wrap; }
+  .tabs button { font: inherit; font-weight: 600; padding: 8px 16px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); cursor: pointer; }
+  .tabs button[aria-selected='true'] { background: var(--amber); border-color: var(--amber); color: var(--navy); }
+  #pg :global(.runner textarea) { min-height: 280px; }
+  #pg :global(.runner-out iframe) { height: 360px; }
+</style>
+<script>
+  import { makeEditor, type Lang } from '../../lib/runners';
+  const starters: Record<string, string> = {
+    html: `<!doctype html>\n<html>\n<head>\n  <style>\n    body { font-family: system-ui; background: #0b1426; color: #e8edf7; display: grid; place-items: center; height: 90vh; }\n    h1 { color: #ffb020; }\n  </style>\n</head>\n<body>\n  <h1>Hello, The Code Lens!</h1>\n  <p>Edit me and press Run.</p>\n</body>\n</html>`,
+    javascript: `const services = ['compute', 'storage', 'database'];\n\nfor (const [i, s] of services.entries()) {\n  console.log(\`\${i + 1}. \${s.toUpperCase()}\`);\n}\n\nconsole.log({ total: services.length });`,
+    python: `servers = {"web": 3, "api": 2, "db": 1}\n\nfor name, count in servers.items():\n    print(f"{name:<5} {'▇' * count} {count}")\n\nprint("Total:", sum(servers.values()))`,
+    sql: `SELECT c.name, c.city, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id\nORDER BY orders DESC;`,
+  };
+  const host = document.getElementById('pg')!;
+  const show = (lang: string) => host.replaceChildren(makeEditor(lang as Lang, starters[lang]));
+  document.querySelectorAll<HTMLButtonElement>('.tabs button').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      show(b.dataset.lang!);
+    }));
+  show('html');
+</script>

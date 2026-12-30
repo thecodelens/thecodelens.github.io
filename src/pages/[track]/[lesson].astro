@@ -1,0 +1,138 @@
+---
+import Base from '../../layouts/Base.astro';
+import YouTube from '../../components/YouTube.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import { render } from 'astro:content';
+import { allLessons, lessonUrl, abs, episodeFor, type Lesson } from '../../lib/content';
+import { trackById } from '../../data/tracks';
+import { SITE } from '../../site.config';
+
+export async function getStaticPaths() {
+  const ls = await allLessons();
+  return ls.map((l) => ({ params: { track: l.data.track, lesson: l.data.slug }, props: { lesson: l, all: ls } }));
+}
+const { lesson, all } = Astro.props as { lesson: Lesson; all: Lesson[] };
+const d = lesson.data;
+const track = trackById[d.track];
+const { Content, headings } = await render(lesson);
+const written = new Set(all.filter((l) => l.data.track === d.track).map((l) => l.data.slug));
+const seq = track.outline.filter((o) => written.has(o.slug));
+const idx = seq.findIndex((o) => o.slug === d.slug);
+const prev = idx > 0 ? seq[idx - 1] : null;
+const next = idx < seq.length - 1 ? seq[idx + 1] : null;
+const ep = episodeFor(d.track, d.slug);
+const url = abs(lessonUrl(d.track, d.slug));
+const h2s = headings.filter((h) => h.depth === 2);
+const updated = d.updated.toISOString().slice(0, 10);
+
+const jsonld: object[] = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Tutorials', item: abs('/learn/') },
+      { '@type': 'ListItem', position: 2, name: track.title, item: abs(`/${track.id}/`) },
+      { '@type': 'ListItem', position: 3, name: d.title, item: url },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': ['TechArticle', 'LearningResource'],
+    '@id': `${url}#article`,
+    headline: d.title,
+    name: d.title,
+    description: d.description,
+    url,
+    inLanguage: 'en',
+    dateModified: updated,
+    datePublished: updated,
+    author: { '@type': 'Organization', name: SITE.name, url: SITE.url },
+    publisher: { '@id': `${SITE.url}/#org` },
+    image: abs('/og.png'),
+    keywords: d.keywords.join(', '),
+    learningResourceType: 'Tutorial',
+    educationalLevel: track.level,
+    isAccessibleForFree: true,
+    teaches: d.title,
+    isPartOf: { '@type': 'Course', name: `${track.title} Tutorial`, url: abs(`/${track.id}/`) },
+  },
+];
+if (d.faq.length) jsonld.push({
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+if (ep?.youtubeId) jsonld.push({
+  '@context': 'https://schema.org', '@type': 'VideoObject',
+  name: `${d.title} | ${track.short} Ep ${ep.ep}`,
+  description: d.description,
+  thumbnailUrl: [`https://i.ytimg.com/vi/${ep.youtubeId}/maxresdefault.jpg`],
+  uploadDate: ep.date,
+  embedUrl: `https://www.youtube.com/embed/${ep.youtubeId}`,
+  contentUrl: `https://www.youtube.com/watch?v=${ep.youtubeId}`,
+  publisher: { '@id': `${SITE.url}/#org` },
+});
+---
+<Base title={`${d.title} | ${track.short} Tutorial`} description={d.description} type="article" jsonld={jsonld} activeTrack={track.id} modified={updated} published={updated}>
+  <div class="wrap lesson-layout">
+    <aside class="sidebar" aria-label={`${track.title} lessons`}>
+      <h2>{track.title}</h2>
+      <ol>
+        {track.outline.map((o) => (
+          <li>{written.has(o.slug)
+            ? <a href={lessonUrl(track.id, o.slug)} aria-current={o.slug === d.slug ? 'page' : undefined}>{o.title}</a>
+            : <span>{o.title}</span>}</li>
+        ))}
+      </ol>
+    </aside>
+
+    <article class="prose" data-pagefind-body>
+      <details class="side-mobile" data-pagefind-ignore><summary>{track.title} lessons</summary>
+        <div class="sidebar"><ol>{track.outline.filter((o) => written.has(o.slug)).map((o) => <li><a href={lessonUrl(track.id, o.slug)} aria-current={o.slug === d.slug ? 'page' : undefined}>{o.title}</a></li>)}</ol></div>
+      </details>
+      <nav class="breadcrumbs" aria-label="Breadcrumb" data-pagefind-ignore>
+        <a href="/learn/">Tutorials</a> › <a href={`/${track.id}/`}>{track.title}</a> › <span>{d.title}</span>
+      </nav>
+      <h1>{d.title}</h1>
+      <p class="lede">{d.description}</p>
+      <p data-pagefind-ignore style="font-size:.88rem;color:var(--muted)">
+        {ep && <span class="pill live">Video lesson · Day {ep.day}</span>} Updated <time datetime={updated}>{d.updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>
+      </p>
+
+      {ep?.youtubeId && <YouTube id={ep.youtubeId} title={`${d.title} (animated lesson)`} />}
+      {ep && !ep.youtubeId && (
+        <div class="callout" data-pagefind-ignore>
+          🎬 <strong>Animated video lesson:</strong> this topic is Day {ep.day} of the daily series, premiering{' '}
+          {new Date(ep.date + 'T17:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.{' '}
+          <a href={SITE.youtubeSubscribe} target="_blank" rel="noopener">Subscribe on YouTube</a> to get it first.
+        </div>
+      )}
+
+      <Content />
+
+      {d.faq.length > 0 && (
+        <section class="faq">
+          <h2 id="faq">Frequently asked questions</h2>
+          {d.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+      )}
+
+      <AdSlot slot="" />
+
+      <nav class="pager" aria-label="Lesson navigation" data-pagefind-ignore>
+        {prev && <a href={lessonUrl(track.id, prev.slug)}><small>← Previous</small>{prev.title}</a>}
+        {next && <a class="next" href={lessonUrl(track.id, next.slug)}><small>Next →</small>{next.title}</a>}
+      </nav>
+    </article>
+
+    <aside class="toc" aria-label="On this page">
+      {h2s.length > 0 && <>
+        <h2>On this page</h2>
+        <ul>{h2s.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}{d.faq.length > 0 && <li><a href="#faq">FAQ</a></li>}</ul>
+      </>}
+      <div class="callout" style="margin-top:20px;font-size:.88rem">
+        <strong>Learn by watching</strong><br />A new animated episode every day.<br />
+        <a href={SITE.youtubeSubscribe} target="_blank" rel="noopener">Subscribe on YouTube →</a>
+      </div>
+    </aside>
+  </div>
+</Base>

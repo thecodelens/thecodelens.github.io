@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+import { tracks, categories, episodes } from '../data/tracks';
+import { writtenByTrack, lessonUrl } from '../lib/content';
+import { SITE } from '../site.config';
+const written = await writtenByTrack();
+const today = new Date().toISOString().slice(0, 10);
+const aired = episodes.filter((e) => e.date <= today);
+const current = aired[aired.length - 1] || episodes[0];
+const upcoming = episodes.filter((e) => e.date > today).slice(0, 3);
+const total = tracks.reduce((n, t) => n + t.outline.length, 0);
+const faq = [
+  { q: 'Is The Code Lens free?', a: 'Yes. Every tutorial, code example and video lesson is free. No account is needed.' },
+  { q: 'Where should a beginner start?', a: 'Start with Cloud Computing if you want a cloud career, or with Python or HTML if you are new to programming. Every course starts from zero.' },
+  { q: 'Can I run the examples without installing anything?', a: 'Yes. HTML, CSS, JavaScript, Python and SQL examples run directly in your browser with the “Try it yourself” button and in the Playground.' },
+  { q: 'How often are new lessons published?', a: 'A new animated video episode and its written lesson come out every day as part of the 240-day cloud series.' },
+];
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+}];
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+---
+<Base title={SITE.name} description={SITE.description} jsonld={jsonld}>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <p class="eyebrow">Free tutorials · video lessons · runnable code</p>
+        <h1>See how code <span class="hl">really</span> works.</h1>
+        <p class="lede">Learn cloud computing, AWS, Azure, Google Cloud, Python, JavaScript, HTML, CSS, SQL, Git, Linux and Docker with clear lessons, examples you can run in your browser, and a new animated video every day.</p>
+        <p class="actions">
+          <a class="btn btn-primary" href="/learn/">Start learning free →</a>
+          <a class="btn btn-ghost" href="/videos/">▶ Watch the series</a>
+        </p>
+        <ul class="facts">
+          <li><strong>{tracks.length}</strong> courses</li>
+          <li><strong>{total}+</strong> lessons</li>
+          <li><strong>240</strong>-day video series</li>
+        </ul>
+      </div>
+      <div class="lens-card" aria-hidden="true">
+        <div class="lc-top"><span></span><span></span><span></span><em>main.py</em></div>
+<pre><code><b class="k">def</b> <b class="f">deploy</b>(app):
+    server = cloud.<b class="f">rent</b>(cpu=<b class="n">2</b>)
+    server.<b class="f">run</b>(app)
+    <b class="k">return</b> server.url
+
+<b class="c"># ☁️  running in 30 seconds</b>
+<b class="f">print</b>(<b class="f">deploy</b>(<b class="s">"my-app"</b>))</code></pre>
+        <div class="lc-out">› https://my-app.example.cloud ✓</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" style="padding-top:20px">
+    <div class="episode">
+      <div>
+        <p class="eyebrow">Today in the video series · Day {current.day} of 240</p>
+        <h2>{current.title}</h2>
+        <p style="color:var(--muted)">{current.playlist}, episode {current.ep}. Inside the animation: {current.inside}.</p>
+        <p class="actions">
+          {(written[current.track] || []).some((l) => l.data.slug === current.slug)
+            ? <a class="btn btn-primary" href={lessonUrl(current.track, current.slug)}>Read + watch the lesson</a>
+            : <a class="btn btn-primary" href={`/${current.track}/`}>Open the course</a>}
+          <a class="btn btn-ghost" href={SITE.youtubeSubscribe} target="_blank" rel="noopener">Subscribe on YouTube</a>
+        </p>
+      </div>
+      {upcoming.length > 0 && (
+        <ol class="next-eps">
+          {upcoming.map((e) => <li><span>{fmt(e.date)}</span>{e.title}</li>)}
+        </ol>
+      )}
+    </div>
+  </section>
+
+  {categories.map((c) => {
+    const ts = tracks.filter((t) => t.category === c);
+    return (
+      <section class="wrap section" style="padding-top:10px;padding-bottom:30px">
+        <div class="section-head"><h2>{c === 'Cloud' ? 'Cloud computing' : c === 'Web' ? 'Web development' : c}</h2></div>
+        <div class="grid">
+          {ts.map((t) => (
+            <a class="card" href={`/${t.id}/`}>
+              <span class="icon">{t.icon}</span>
+              <h3>{t.title}</h3>
+              <p>{t.description.split('.')[0]}.</p>
+              <span class="meta"><span>{t.outline.length} lessons</span><span>{t.level}</span>{(written[t.id] || []).length > 0 && <span class="pill live">{(written[t.id] || []).length} live</span>}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    );
+  })}
+
+  <section class="wrap section">
+    <div class="how">
+      <div><span class="step">1</span><h3>Read</h3><p>Short, clear lessons with real examples, written for beginners and checked for accuracy.</p></div>
+      <div><span class="step">2</span><h3>Run</h3><p>Edit and run HTML, CSS, JavaScript, Python and SQL right in the page. Nothing to install.</p></div>
+      <div><span class="step">3</span><h3>Watch</h3><p>Every cloud lesson has an animated paper-craft video that shows what happens inside.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap section faq">
+    <h2>Questions</h2>
+    {faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+  </section>
+</Base>
+
+<style>
+  .hero { padding: 56px 0 40px; background: radial-gradient(1200px 400px at 80% -10%, color-mix(in srgb, var(--amber) 22%, transparent), transparent), radial-gradient(900px 400px at 0% 0%, color-mix(in srgb, var(--sky) 14%, transparent), transparent); }
+  .hero-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; }
+  .hero h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); line-height: 1.04; margin: 10px 0 16px; }
+  .hl { color: var(--accent); }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+  .facts { display: flex; gap: 24px; list-style: none; padding: 0; margin: 26px 0 0; color: var(--muted); flex-wrap: wrap; }
+  .facts strong { color: var(--text); font-size: 1.3rem; }
+  .lens-card { background: #0b1426; color: #e8edf7; border-radius: 18px; border: 1px solid #24345a; box-shadow: 0 30px 60px rgb(11 20 38 / 35%); overflow: hidden; transform: rotate(1.2deg); }
+  .lc-top { display: flex; gap: 6px; align-items: center; padding: 12px 14px; border-bottom: 1px solid #24345a; }
+  .lc-top span { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .lc-top span:nth-child(2) { background: #febc2e; } .lc-top span:nth-child(3) { background: #28c840; }
+  .lc-top em { margin-left: 8px; font-style: normal; font-family: var(--mono); font-size: .8rem; color: #9aa6c0; }
+  .lens-card pre { margin: 0; padding: 18px 20px; font: 15px/1.7 var(--mono); overflow-x: auto; }
+  .lens-card b { font-weight: 400; } .k { color: #ff7ab2; } .f { color: #38bdf8; } .n { color: #ffb020; } .s { color: #a5e075; } .c { color: #7d8bab; }
+  .lc-out { padding: 12px 20px; border-top: 1px solid #24345a; font-family: var(--mono); font-size: .9rem; color: #28c840; }
+  .episode { display: grid; grid-template-columns: 1.4fr 1fr; gap: 30px; align-items: center; background: var(--bg-2); border: 1px solid var(--line); border-radius: 20px; padding: 28px 30px; box-shadow: var(--shadow); }
+  .episode h2 { margin: 6px 0 8px; }
+  .next-eps { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .next-eps li { display: flex; gap: 12px; padding: 10px 14px; border-radius: 12px; background: var(--bg-3); font-weight: 500; }
+  .next-eps span { font-family: var(--mono); font-size: .8rem; color: var(--accent); min-width: 52px; padding-top: 2px; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .how > div { background: var(--bg-2); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+  .how h3 { margin: 10px 0 6px; } .how p { color: var(--muted); margin: 0; }
+  .step { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--amber); color: var(--navy); font-weight: 800; }
+  @media (max-width: 900px) { .hero-grid, .episode { grid-template-columns: 1fr; } .how { grid-template-columns: 1fr; } .lens-card { transform: none; } }
+</style>

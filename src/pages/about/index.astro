@@ -1,0 +1,27 @@
+---
+import Base from '../../layouts/Base.astro';
+import { SITE } from '../../site.config';
+import { abs } from '../../lib/content';
+const jsonld = [{ '@context': 'https://schema.org', '@type': 'AboutPage', url: abs('/about/'), mainEntity: { '@id': `${SITE.url}/#org` } }];
+---
+<Base title="About The Code Lens" description="The Code Lens makes coding and cloud simple, visual and daily: free written tutorials, runnable examples and handmade paper-craft video lessons." jsonld={jsonld}>
+  <div class="wrap prose" style="max-width:780px;padding:40px 0 60px">
+    <p class="eyebrow">About</p>
+    <h1>See how code really works.</h1>
+    <p class="lede">The Code Lens is a free learning site and YouTube channel that zooms in on what happens inside software and the cloud.</p>
+    <h2>What we make</h2>
+    <ul>
+      <li><strong>Written tutorials</strong> for cloud computing, AWS, Azure, Google Cloud, Python, JavaScript, HTML, CSS, SQL, Git, Linux and Docker.</li>
+      <li><strong>Runnable examples.</strong> Edit and run code in the page, with nothing to install.</li>
+      <li><strong>A daily video series.</strong> 240 animated paper-craft episodes, from cloud basics to the three big providers, guided by Byte, our little paper robot.</li>
+    </ul>
+    <h2>How lessons are made</h2>
+    <p>Every lesson follows the same path: a clear explanation of the idea, an animation of what happens inside, a hands-on example with real commands and output, one common mistake to avoid, and a small practice task. Service names, limits and prices are checked against the providers' official documentation when each lesson is written, and each page shows when it was last updated.</p>
+    <p>Some narration in our videos uses AI text-to-speech, and we use AI tools to help produce animations and drafts. Every lesson is reviewed before it is published.</p>
+    <h2>Find us</h2>
+    <ul>
+      <li>YouTube: <a href={SITE.youtube}>@thecodelens</a></li>
+      <li>GitHub: <a href={SITE.github}>github.com/thecodelens</a></li>
+    </ul>
+  </div>
+</Base>

@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Search" description="Search all The Code Lens tutorials." noindex>
+  <div class="wrap" style="padding:36px 0 60px;max-width:820px">
+    <h1>Search tutorials</h1>
+    <link rel="stylesheet" href="/pagefind/pagefind-ui.css" />
+    <div id="search-page"></div>
+  </div>
+  <script is:inline src="/pagefind/pagefind-ui.js"></script>
+  <script is:inline>
+    const ui = new PagefindUI({ element: '#search-page', showSubResults: true, showImages: false });
+    const q = new URLSearchParams(location.search).get('q');
+    if (q) ui.triggerSearch(q);
+  </script>
+</Base>

@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import { tracks, categories } from '../../data/tracks';
+import { writtenByTrack, lessonUrl, abs } from '../../lib/content';
+const written = await writtenByTrack();
+const jsonld = [{
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'The Code Lens tutorials',
+  itemListElement: tracks.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/${t.id}/`), name: `${t.title} Tutorial` })),
+}];
+---
+<Base title="All Tutorials: Cloud, AWS, Azure, Google Cloud, Python, JavaScript, SQL and more" description="Browse every free tutorial on The Code Lens: cloud computing, AWS, Azure, Google Cloud, Python, JavaScript, HTML, CSS, SQL, Git, Linux and Docker." jsonld={jsonld}>
+  <div class="wrap" style="padding:36px 0 50px">
+    <p class="eyebrow">Tutorials</p>
+    <h1>Learn something new today</h1>
+    <p class="lede">Every course is free, starts from zero, and has examples you can run in your browser.</p>
+    {categories.map((c) => (
+      <section style="margin-top:34px">
+        <h2>{c}</h2>
+        <div class="learn-grid">
+          {tracks.filter((t) => t.category === c).map((t) => {
+            const ls = written[t.id] || [];
+            return (
+              <div class="lcard">
+                <a class="lhead" href={`/${t.id}/`}><span class="icon">{t.icon}</span><span><strong>{t.title}</strong><small>{t.outline.length} lessons · {t.level}</small></span></a>
+                <ul>{ls.slice(0, 5).map((l) => <li><a href={lessonUrl(t.id, l.data.slug)}>{l.data.title}</a></li>)}</ul>
+                <a class="more" href={`/${t.id}/`}>Full outline →</a>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  .learn-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .lcard { background: var(--bg-2); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+  .lhead { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--text); }
+  .lhead .icon { font-size: 1.5rem; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--bg-3); }
+  .lhead small { display: block; color: var(--muted); font-size: .82rem; }
+  .lcard ul { margin: 12px 0; padding-left: 1.1em; font-size: .95rem; }
+  .lcard li { margin: 4px 0; }
+  .more { font-weight: 600; font-size: .92rem; text-decoration: none; }
+</style>

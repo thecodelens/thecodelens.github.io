@@ -1,0 +1,97 @@
+---
+import Base from '../../layouts/Base.astro';
+import { tracks } from '../../data/tracks';
+import { writtenByTrack, lessonUrl, abs, episodeFor } from '../../lib/content';
+import { SITE } from '../../site.config';
+
+export function getStaticPaths() {
+  return tracks.map((t) => ({ params: { track: t.id }, props: { track: t } }));
+}
+const { track } = Astro.props;
+const written = (await writtenByTrack())[track.id] || [];
+const ws = new Set(written.map((l) => l.data.slug));
+const first = track.outline.find((o) => ws.has(o.slug));
+const isCloud = track.category === 'Cloud';
+const title = `${track.title} Tutorial${isCloud ? ': Free Course with Video Lessons' : ' for Beginners'}`;
+const desc = `${track.description} ${track.outline.length} lessons, free.`;
+const jsonld = [
+  {
+    '@context': 'https://schema.org', '@type': 'Course',
+    name: `${track.title} Tutorial`, description: track.description, url: abs(`/${track.id}/`),
+    provider: { '@type': 'Organization', name: SITE.name, sameAs: SITE.url },
+    inLanguage: 'en', isAccessibleForFree: true, educationalLevel: track.level,
+    offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD', category: 'Free' },
+    hasCourseInstance: { '@type': 'CourseInstance', courseMode: 'Online', courseWorkload: `PT${Math.max(1, Math.round(track.outline.length * 15 / 60))}H` },
+    syllabusSections: track.outline.slice(0, 60).map((o, i) => ({ '@type': 'Syllabus', name: o.title, position: i + 1 })),
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Tutorials', item: abs('/learn/') },
+      { '@type': 'ListItem', position: 2, name: track.title, item: abs(`/${track.id}/`) },
+    ],
+  },
+];
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base title={title} description={desc} jsonld={jsonld} activeTrack={track.id}>
+  <section class="track-hero">
+    <div class="wrap">
+      <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/learn/">Tutorials</a> › <span>{track.title}</span></nav>
+      <div class="th-row">
+        <div>
+          <p class="eyebrow">{track.category} · {track.level}</p>
+          <h1>{track.icon} {title}</h1>
+          <p class="lede" data-pagefind-body>{track.description}</p>
+          <p class="actions">
+            {first && <a class="btn btn-primary" href={lessonUrl(track.id, first.slug)}>Start learning →</a>}
+            <a class="btn btn-ghost" href="/playground/">Open the playground</a>
+          </p>
+        </div>
+        <dl class="stats">
+          <div><dt>Lessons</dt><dd>{track.outline.length}</dd></div>
+          <div><dt>Published</dt><dd>{written.length}</dd></div>
+          <div><dt>Price</dt><dd>Free</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+  <section class="wrap" style="padding-bottom:40px">
+    <h2>Course outline</h2>
+    <ol class="outline">
+      {track.outline.map((o, i) => {
+        const ep = episodeFor(track.id, o.slug);
+        const has = ws.has(o.slug);
+        return (
+          <li class:list={{ done: has }}>
+            <span class="num">{i + 1}</span>
+            {has ? <a href={lessonUrl(track.id, o.slug)}>{o.title}</a> : <span>{o.title}</span>}
+            <span class="tags">
+              {ep && <span class="pill">{ep.youtubeId ? '▶ Video' : `🎬 ${fmt(ep.date)}`}</span>}
+              {!has && !ep && <span class="pill">Coming soon</span>}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</Base>
+
+<style>
+  .track-hero { background: linear-gradient(180deg, var(--bg-2), var(--bg)); border-bottom: 1px solid var(--line); padding: 28px 0 36px; margin-bottom: 20px; }
+  .th-row { display: grid; grid-template-columns: 1fr auto; gap: 30px; align-items: end; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .stats { display: grid; grid-template-columns: repeat(3, auto); gap: 10px; margin: 0; }
+  .stats div { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; text-align: center; }
+  .stats dt { font-size: .8rem; color: var(--muted); }
+  .stats dd { margin: 0; font-size: 1.5rem; font-weight: 800; }
+  .outline { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 8px; }
+  .outline li { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg-2); }
+  .outline li.done { border-color: color-mix(in srgb, var(--amber) 55%, var(--line)); }
+  .outline .num { font-family: var(--mono); font-size: .8rem; color: var(--muted); min-width: 26px; }
+  .outline a { font-weight: 600; text-decoration: none; color: var(--text); }
+  .outline a:hover { color: var(--accent); }
+  .outline li > span:not(.num):not(.tags) { color: var(--muted); }
+  .outline .tags { margin-left: auto; display: flex; gap: 6px; flex-shrink: 0; }
+  @media (max-width: 760px) { .th-row { grid-template-columns: 1fr; } .outline { grid-template-columns: 1fr; } }
+</style>

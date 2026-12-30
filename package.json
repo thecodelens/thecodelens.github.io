@@ -1,0 +1,20 @@
+{
+  "name": "thecodelens-website",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "@fontsource/ibm-plex-mono": "^6.0.1",
+    "@fontsource/outfit": "^6.0.0",
+    "astro": "^7.5.3",
+    "pagefind": "^1.6.0",
+    "sql.js": "^1.10.3"
+  },
+  "private": true,
+  "type": "module"
+}

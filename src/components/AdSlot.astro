@@ -1,0 +1,11 @@
+---
+// Renders nothing until SITE.adsenseClient and a slot id are set.
+import { SITE } from '../site.config';
+const { slot = '' } = Astro.props;
+---
+{SITE.adsenseClient && slot && (
+  <div class="ad-slot" aria-label="Advertisement">
+    <ins class="adsbygoogle" style="display:block" data-ad-client={SITE.adsenseClient} data-ad-slot={slot} data-ad-format="auto" data-full-width-responsive="true"></ins>
+    <script is:inline>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+)}

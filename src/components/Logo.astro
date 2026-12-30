@@ -1,0 +1,9 @@
+---
+// "Brace Eye" mark: a lens with { } inside.
+const { size = 34 } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  <circle cx="28" cy="28" r="22" fill="#0b1426" stroke="#ffb020" stroke-width="5"/>
+  <line x1="44" y1="44" x2="58" y2="58" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/>
+  <text x="28" y="36" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600" font-size="21" fill="#38bdf8">{'{ }'}</text>
+</svg>

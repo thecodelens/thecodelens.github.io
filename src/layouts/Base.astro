@@ -1,0 +1,181 @@
+---
+import '../styles/global.css';
+import { SITE } from '../site.config';
+import { tracks } from '../data/tracks';
+import Logo from '../components/Logo.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article' | 'video.other';
+  image?: string;
+  jsonld?: object[];
+  noindex?: boolean;
+  activeTrack?: string;
+  published?: string;
+  modified?: string;
+}
+const {
+  title, description, type = 'website', image = '/og.png', jsonld = [],
+  noindex = false, activeTrack = '', published, modified,
+} = Astro.props;
+const cpath = Astro.url.pathname === '/privacy.html' ? '/privacy.html' : Astro.url.pathname.replace(/index\.html$/, '').replace(/\.html$/, '');
+const canonical = new URL(cpath, SITE.url).href;
+const fullTitle = title === SITE.name ? `${SITE.name}: ${SITE.tagline}` : `${title} | ${SITE.name}`;
+const ogImage = new URL(image, SITE.url).href;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/learn/', label: 'Tutorials' },
+  { href: '/videos/', label: 'Video series' },
+  { href: '/playground/', label: 'Playground' },
+  { href: '/about/', label: 'About' },
+];
+const org = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${SITE.url}/#org`,
+  name: SITE.name,
+  url: SITE.url,
+  logo: `${SITE.url}/logo.png`,
+  slogan: SITE.tagline,
+  sameAs: [SITE.youtube, SITE.github],
+};
+const site = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
+  name: SITE.name,
+  url: SITE.url,
+  inLanguage: 'en',
+  publisher: { '@id': `${SITE.url}/#org` },
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE.url}/search/?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+const graph = [org, site, ...jsonld];
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex, follow" /> : <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />}
+    <meta name="author" content={SITE.author} />
+    <meta name="theme-color" content="#0b1426" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="preconnect" href="https://i.ytimg.com" />
+
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    {published && <meta property="article:published_time" content={published} />}
+    {modified && <meta property="article:modified_time" content={modified} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script type="application/ld+json" set:html={JSON.stringify(graph)} />
+
+    <script is:inline>
+      (() => {
+        const t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = t;
+      })();
+    </script>
+    {SITE.adsenseClient && (
+      <script is:inline async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${SITE.adsenseClient}`} crossorigin="anonymous"></script>
+    )}
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="wrap bar">
+        <a class="brand" href="/" aria-label="The Code Lens home"><Logo /> <span>The Code Lens</span></a>
+        <nav class="main-nav" aria-label="Main">
+          {nav.map((n) => <a href={n.href} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <div class="header-tools">
+          <button class="search-btn" type="button" data-open-search aria-label="Search tutorials">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span>Search</span><kbd>/</kbd>
+          </button>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch light or dark mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+          </button>
+          <a class="icon-btn btn-yt" href={SITE.youtubeSubscribe} target="_blank" rel="noopener">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8ZM9.7 15V9l5.8 3Z"/></svg>
+            <span>Subscribe</span>
+          </a>
+        </div>
+      </div>
+      <nav class="track-bar" aria-label="Tutorials">
+        <ul class="wrap">
+          {tracks.map((t) => <li><a href={`/${t.id}/`} class:list={{ active: activeTrack === t.id }}>{t.short}</a></li>)}
+        </ul>
+      </nav>
+    </header>
+
+    <main id="main"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <div class="footer-grid">
+          <div>
+            <a class="brand" href="/"><Logo /> <span>The Code Lens</span></a>
+            <p style="color:var(--muted);margin-top:10px">{SITE.tagline} Free tutorials and animated video lessons, one new episode every day.</p>
+          </div>
+          <div>
+            <h2>Cloud</h2>
+            <ul>{tracks.filter((t) => t.category === 'Cloud').map((t) => <li><a href={`/${t.id}/`}>{t.title}</a></li>)}</ul>
+          </div>
+          <div>
+            <h2>Code</h2>
+            <ul>{tracks.filter((t) => t.category !== 'Cloud').map((t) => <li><a href={`/${t.id}/`}>{t.title}</a></li>)}</ul>
+          </div>
+          <div>
+            <h2>The Code Lens</h2>
+            <ul>
+              <li><a href="/videos/">Video series</a></li>
+              <li><a href="/playground/">Playground</a></li>
+              <li><a href={SITE.youtube} target="_blank" rel="noopener">YouTube</a></li>
+              <li><a href={SITE.github} target="_blank" rel="noopener">GitHub</a></li>
+              <li><a href="/about/">About</a></li>
+              <li><a href="/privacy.html">Privacy policy</a></li>
+              <li><a href="/rss.xml">RSS feed</a></li>
+            </ul>
+          </div>
+        </div>
+        <p class="fine">© {new Date().getFullYear()} The Code Lens. Examples are free to use in your own projects.</p>
+      </div>
+    </footer>
+
+    <dialog class="search" aria-label="Search">
+      <div class="inner">
+        <button class="icon-btn close" type="button" data-close-search aria-label="Close search">✕</button>
+        <div id="search-ui"></div>
+      </div>
+    </dialog>
+
+    <script>
+      import { initSite } from '../lib/site-client';
+      initSite();
+    </script>
+  </body>
+</html>

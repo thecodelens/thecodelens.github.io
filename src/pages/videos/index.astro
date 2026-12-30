@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { episodes, trackById } from '../../data/tracks';
+import { writtenByTrack, lessonUrl, abs } from '../../lib/content';
+import { SITE } from '../../site.config';
+const written = await writtenByTrack();
+const has = (t: string, s: string) => (written[t] || []).some((l) => l.data.slug === s);
+const groups = ['cloud-computing', 'aws', 'azure', 'google-cloud'];
+const today = new Date().toISOString().slice(0, 10);
+const live = episodes.filter((e) => e.youtubeId);
+const jsonld = live.length ? [{
+  '@context': 'https://schema.org', '@type': 'ItemList', name: 'The Code Lens 240-day cloud video series',
+  itemListElement: live.map((e, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(lessonUrl(e.track, e.slug)) })),
+}] : [];
+const fmt = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+---
+<Base title="The 240-Day Cloud Video Series: Cloud, AWS, Azure and Google Cloud" description="A free animated video course: one 10-minute paper-craft episode every day for 240 days, from cloud basics to AWS, Azure and Google Cloud. Watch here or on YouTube." jsonld={jsonld}>
+  <div class="wrap" style="padding:36px 0 50px">
+    <p class="eyebrow">Video series</p>
+    <h1>240 days from zero to cloud</h1>
+    <p class="lede">One animated 10-minute episode every day, plus a 60-second Short. Watch here on the site or on YouTube; every view supports the channel.</p>
+    <p><a class="btn btn-primary" href={SITE.youtubeSubscribe} target="_blank" rel="noopener">Subscribe on YouTube</a></p>
+    {groups.map((g) => {
+      const t = trackById[g];
+      const eps = episodes.filter((e) => e.track === g);
+      return (
+        <section style="margin-top:36px">
+          <div class="section-head"><h2>{t.icon} {t.title}</h2><span class="pill">Days {eps[0].day}–{eps[eps.length - 1].day}</span></div>
+          <ol class="eps">
+            {eps.map((e) => (
+              <li class:list={{ past: e.date <= today }}>
+                <span class="d">Day {e.day}</span>
+                {has(e.track, e.slug) ? <a href={lessonUrl(e.track, e.slug)}>{e.title}</a> : <span>{e.title}</span>}
+                <span class="when">{e.youtubeId ? <a href={`https://www.youtube.com/watch?v=${e.youtubeId}`} target="_blank" rel="noopener">▶ Watch</a> : fmt(e.date)}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+<style>
+  .eps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 6px; }
+  .eps li { display: flex; gap: 12px; align-items: baseline; padding: 9px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); font-size: .95rem; }
+  .eps .d { font-family: var(--mono); font-size: .78rem; color: var(--muted); min-width: 56px; }
+  .eps li > a { font-weight: 600; text-decoration: none; color: var(--text); }
+  .eps .when { margin-left: auto; font-size: .8rem; color: var(--muted); white-space: nowrap; }
+  .eps li.past .d { color: var(--accent); }
+  @media (max-width: 600px) { .eps { grid-template-columns: 1fr; } }
+</style>
